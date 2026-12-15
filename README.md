@@ -6,6 +6,10 @@ An interactive browser-based tool for exploring the original 9vw04 puzzle grid, 
 
 If you find this project useful or enjoy exploring the puzzle, please consider giving this repository a ⭐. Your support is appreciated!
 
+<p align="center">
+  <a href="https://9vw04.mixas.pro/"><img src="9vw04-PG.gif" alt="9vw04 Playground interactive demo" width="900"></a>
+</p>
+
 ## Features
 
 - **Original artwork:** explore the original grid with zoom and fullscreen viewing.
