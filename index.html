@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>9vw04 Playground · Mixas</title>
+<meta name="description" content="Interactive viewer and descriptive statistics for the original 9vw04 puzzle grid. Made by Mixas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#101419;--panel:#1a222b;--border:#34414f;--muted:#a9bacb;--accent:#77b7fc;--text:#eef3f8}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,sans-serif}header{padding:24px clamp(16px,3vw,40px);border-bottom:1px solid var(--border)}h1{font-size:25px;margin:0 0 4px}h2{font-size:17px;margin:0 0 12px}p{margin:6px 0;color:var(--muted)}main{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(320px,1fr);gap:16px;padding:16px;align-items:start}.panel{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:16px;min-width:0}.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}button,select{background:#263442;border:1px solid #485b6f;color:var(--text);padding:7px 12px;border-radius:7px;font:inherit;cursor:pointer}button:hover,select:hover{border-color:var(--accent)}button[aria-pressed=true]{background:#24486d;border-color:#89c5ff}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.viewport{height:min(75vh,850px);min-height:320px;overflow:auto;background:#000;border-radius:8px;border:1px solid var(--border);touch-action:pan-x pan-y}.viewport img{display:block;width:100%;height:auto;max-width:none}.muted{font-size:13px;color:var(--muted)}.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}.metric{border:1px solid var(--border);border-radius:8px;padding:9px}.metric b{font-size:24px;display:block;font-variant-numeric:tabular-nums}.metric span{font-size:12px;color:var(--muted)}.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{font-variant-numeric:tabular-nums;min-width:42px;padding:6px 8px}.chips small{display:block;font-size:11px;color:var(--muted)}.scroll{overflow:auto;max-height:480px;border:1px solid var(--border);border-radius:8px}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:13px;text-align:right}th,td{padding:6px 9px;border-bottom:1px solid #303d49;white-space:nowrap}thead th{position:sticky;top:0;background:#263442;z-index:1}th:first-child,td:first-child{text-align:left}tbody tr:nth-child(even){background:#1e2934}.bars{display:grid;gap:4px;margin:10px 0}.bar{display:grid;grid-template-columns:44px 1fr 40px;gap:8px;align-items:center;font-size:12px}.track{height:9px;background:#33404e;border-radius:4px;overflow:hidden}.track i{display:block;height:100%;background:var(--accent);border-radius:4px}.notice{border-left:3px solid #8da3b8;padding-left:10px;margin-top:12px;font-size:12px}.section{margin-top:20px}@media(max-width:900px){main{grid-template-columns:1fr}.viewport{height:65vh}}@media print{body{background:white;color:black}.panel{background:white;color:black}.toolbar,.chips{display:none}.viewport,.scroll{height:auto;max-height:none;overflow:visible}main{display:block}}
+.stage{position:relative;width:100%;isolation:isolate}.stage img{width:100%;height:auto}.stage canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.dim-toolbar{margin-top:12px;margin-bottom:3px}.filter-label{color:var(--text);font-weight:600}.viewport:fullscreen{height:100%;width:100%;border:0;border-radius:0;background:#000}.viewport:fullscreen .stage{margin:0 auto}main{grid-template-columns:minmax(0,1.7fr) minmax(320px,1fr)}@media(max-width:1000px){main{grid-template-columns:1fr}}
+.filter-group{margin-top:13px}.filter-group h3{display:flex;align-items:center;justify-content:space-between;font-size:13px;margin:0 0 7px;color:var(--muted)}.small-button{padding:3px 8px;font-size:12px}.summary{grid-template-columns:repeat(2,minmax(0,1fr))}.toggle{display:inline-flex;align-items:center;gap:5px;font-size:13px;white-space:nowrap}#letterChips button[aria-pressed=true]{border-color:#80bdff;background:#24486d}#digitChips button[aria-pressed=true]{border-color:#d6a0fa;background:#533866}#colorChips button[aria-pressed=true]{border-color:#c5d5ad;background:#364a38}
+.stage #aligned{position:relative;display:block;width:100%;height:auto}.stage [hidden]{display:none!important}
+.sequence-panel{border:1px solid var(--border);padding:12px;border-radius:8px;margin-top:12px}.sequence-panel h3{margin:0 0 8px;font-size:15px}.sequence-panel input[type=text]{min-width:0;flex:1;background:#101419;color:var(--text);border:1px solid #485b6f;border-radius:7px;padding:8px;font:inherit}.sequence-panel .toolbar{margin-bottom:6px}#sortControls[hidden],#columnHeaders[hidden]{display:none!important}#columnHeaders{display:grid;background:#263442;font-size:13px;font-weight:600;text-align:center;line-height:24px;color:var(--accent);position:sticky;top:0;z-index:2}#columnHeaders span{min-width:0;border-right:1px solid #34414f}
+/* Mixas visual identity — adapted from mixas.pro */
+:root{--bg:#0a0a0f;--panel:#101117;--border:#252932;--muted:#a1a6b2;--accent:#73e8f2;--text:#f1f3f5;--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Consolas,monospace}
+body{font-family:"Inter",system-ui,sans-serif;font-size:14px;line-height:1.55}
+a{color:inherit;text-decoration:none}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:4px}
+.site-header{max-width:1760px;margin:0 auto;padding:0 clamp(16px,3vw,48px) 25px;border:0}
+.brand-nav{display:flex;align-items:center;gap:18px;min-height:76px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.wordmark{font-family:var(--mono);font-size:22px;font-weight:700;letter-spacing:-.7px;line-height:1.2}
+.wordmark span,.hero-intro h1 span,.credit-link span{color:var(--accent)}
+.brand-divider{height:20px;width:1px;background:var(--border)}
+.tool-label,.eyebrow{font-family:var(--mono);font-size:10px;letter-spacing:.65px;color:var(--muted)}
+.social-links{display:flex;align-items:center;gap:15px;margin-left:auto}
+.social-links a{display:grid;place-items:center;width:25px;height:30px;color:var(--muted);transition:color .15s}
+.social-links a:hover,.credit-link:hover{color:var(--accent)}
+.social-links svg{width:18px;height:18px;display:block}
+.credit-link{border:1px solid #3b414c;border-radius:8px;display:inline-flex;align-items:center;gap:5px;padding:8px 13px;font-size:12px;white-space:nowrap;transition:color .15s,border-color .15s}
+.credit-link:hover{border-color:var(--accent)}
+.credit-link strong{font-weight:600}
+.hero-intro{padding:27px 0 0}
+.eyebrow{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.status-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);display:inline-block}
+.hero-intro h1{font-size:clamp(29px,4vw,47px);line-height:1.15;letter-spacing:-1.9px;font-weight:500;margin:0 0 7px}
+.hero-intro p{font-size:14px;margin:0;color:var(--muted)}
+main{max-width:1760px;margin:0 auto;padding:0 clamp(16px,3vw,48px) 40px;gap:20px;grid-template-columns:minmax(0,1.7fr) minmax(330px,1fr)}
+.panel{border-radius:14px;padding:20px;background:linear-gradient(122.43deg,#181b22,#101117);border:1px solid var(--border);box-shadow:0 0 24px rgba(115,232,242,.025)}
+.panel h2{font-weight:500;font-size:19px;letter-spacing:-.45px;margin-bottom:15px}
+.panel h2::before{content:"/";font-family:var(--mono);font-size:14px;margin-right:9px;color:var(--accent)}
+button,select{background:#101117;color:var(--text);border-color:#3b414c;border-radius:8px;font-size:13px;transition:border-color .15s,background .15s}
+button:hover,select:hover{border-color:var(--accent)}
+#fit,#all{background:var(--accent);border-color:var(--accent);color:#08121a;font-weight:600}
+#fit:hover,#all:hover{background:#a2f5fc}
+.toolbar{gap:7px}.toolbar label{font-size:12px;color:var(--muted)}
+.toolbar select{min-width:0;max-width:100%}
+input[type=range],input[type=checkbox]{accent-color:var(--accent)}
+#zoom,#dim{max-width:130px}
+#zoomLabel,#dimLabel,.filter-label,#hoverInfo,#status{font-family:var(--mono);font-size:11px}
+.filter-label{color:var(--accent)}
+.chips button{font-family:var(--mono);background:#101117;border-color:#343842}
+.chips small{color:#a1a6b2}
+#letterChips button[aria-pressed=true]{border-color:#73e8f2;background:#14383d}
+#digitChips button[aria-pressed=true]{border-color:#e7a5ed;background:#3d2545}
+#colorChips button[aria-pressed=true]{border-color:#b4d8aa;background:#25382b}
+.sequence-panel,.metric,.scroll,.viewport{border-color:var(--border);border-radius:10px}
+.sequence-panel{background:rgba(10,10,15,.36);padding:14px}
+.sequence-panel input[type=text]{font-family:var(--mono);background:#0a0a0f;border-color:#3b414c;font-size:12px}
+.sequence-panel h3{font-weight:500;font-size:15px}
+.filter-group h3{font-family:var(--mono);font-weight:400;font-size:11px;text-transform:uppercase;letter-spacing:.45px}
+.metric{background:rgba(10,10,15,.4);padding:11px}
+.metric b{font-family:var(--mono);font-size:24px;color:var(--accent);font-weight:500}
+.metric span{font-size:11px}
+.bar,table{font-family:var(--mono);font-size:11px}
+.track{background:#252932}
+th,td{border-bottom-color:#252932}
+thead th,#columnHeaders{background:#181b22}
+#columnHeaders{font-family:var(--mono);color:var(--accent)}
+#columnHeaders span{border-right-color:#252932}
+tbody tr:nth-child(even){background:rgba(255,255,255,.025)}
+.notice{border-left-color:var(--accent)}
+@media(max-width:1100px){main{grid-template-columns:1fr}}
+@media(max-width:600px){.brand-nav{gap:10px;min-height:0;padding:16px 0;row-gap:12px}.brand-divider,.tool-label{display:none}.social-links{gap:8px}.social-links a{width:23px}.credit-link{padding:6px 9px}.hero-intro{padding-top:22px}.hero-intro h1{letter-spacing:-1.2px}.panel{padding:14px}.site-header{padding-bottom:20px}.toolbar{gap:6px}.viewport{min-height:260px}}
+@media(max-width:380px){.credit-link{margin-left:auto}.social-links{order:3;flex:0 0 100%;justify-content:flex-start;margin-left:0}}
+@media print{body,.panel{background:white;color:black}.site-header{color:black}.social-links{display:none}.metric b{color:black}}
+/* Centered three-zone header and fitted fullscreen view */
+.brand-nav{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,1fr);align-items:center;gap:20px;min-height:132px;padding:20px 0}
+.brand-left,.brand-right{display:flex;align-items:center;gap:13px;min-width:0}
+.brand-left{justify-self:start;flex-wrap:wrap}
+.brand-right{justify-self:end;flex-direction:column;align-items:flex-end;gap:9px}
+.brand-right .social-links{margin-left:0;gap:14px;order:0;flex:0 0 auto}
+.hero-intro{padding:0;text-align:center;min-width:0}
+.hero-intro .eyebrow{justify-content:center;margin-bottom:5px}
+.hero-intro h1{font-size:clamp(25px,2.7vw,42px);letter-spacing:-1.6px;margin-bottom:4px}
+.hero-intro p{font-size:12px;line-height:1.4}
+.site-header{padding-bottom:22px}
+kbd{font:10px var(--mono);display:inline-block;vertical-align:1px;border:1px solid currentColor;border-radius:4px;padding:1px 5px;margin-left:4px;opacity:.8}
+.fullscreen-toolbar[hidden]{display:none!important}
+.viewport:fullscreen,.viewport.fullscreen-fit{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;box-sizing:border-box;padding:12px;overflow:hidden;min-height:0;max-height:none;width:100%;height:100%;border:0;border-radius:0;background:#000}
+.viewport.fullscreen-fit{position:fixed;inset:0;z-index:1000}
+.viewport.fullscreen-fit .stage,.viewport.fullscreen-fit #columnHeaders{flex:0 0 auto;margin:0 auto}
+.viewport.fullscreen-fit #columnHeaders{position:static}
+.fullscreen-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;align-self:stretch;flex:0 0 auto;gap:8px;min-height:34px;margin-bottom:8px;font:11px var(--mono);color:var(--muted)}
+.fullscreen-toolbar #fullscreenMode{color:var(--text);flex:1 1 180px;min-width:0}
+.fullscreen-toolbar button{flex:0 0 auto}
+@media(max-width:950px){.brand-nav{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;min-height:0;padding:16px 0}.brand-left{grid-column:1;grid-row:1}.brand-right{grid-column:2;grid-row:1}.hero-intro{grid-column:1/-1;grid-row:2;padding:8px 0 0}.hero-intro h1{font-size:clamp(27px,4vw,36px)}}
+@media(max-width:420px){.brand-nav{column-gap:8px}.brand-right .social-links{gap:4px}.brand-right .social-links a{width:21px;height:24px}.brand-left .tool-label{display:block;font-size:9px}.brand-left{gap:5px;flex-direction:column;align-items:flex-start}.hero-intro p{font-size:11px}.fullscreen-toolbar span{font-size:9px}.fullscreen-toolbar button{font-size:11px;padding:5px 8px}}
+</style></head>
+<body>
+<header class="site-header">
+  <div class="brand-nav">
+    <div class="brand-left">
+    <a class="wordmark" href="https://mixas.pro/" target="_blank" rel="noopener noreferrer" aria-label="Mixas home">mixas<span>_</span></a>
+    <span class="brand-divider" aria-hidden="true"></span><span class="tool-label">TOOLS / 9VW04</span>
+    </div>
+  <div class="hero-intro"><div class="eyebrow"><span class="status-dot"></span> PUZZLE TOOLS / 01</div><h1>9vw04<span>.</span> Playground</h1><p>Original artwork · descriptive statistics · interactive grid</p></div>
+    <div class="brand-right">
+    <nav class="social-links" aria-label="Mixas social profiles">
+      <a href="https://github.com/MixasV/9vw04-playground" target="_blank" rel="noopener noreferrer" aria-label="Playground on GitHub" title="Playground on GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a>
+      <a href="https://mixaseth.t.me/" target="_blank" rel="noopener noreferrer" aria-label="Telegram" title="Telegram"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.6 19.1 18c-.21.93-.77 1.16-1.56.72l-4.3-3.17-2.08 2c-.23.23-.42.42-.87.42l.3-4.36L17.5 6.5c.34-.31-.07-.48-.53-.17L7.4 12.5 3.28 11.2c-.9-.28-.92-.9.19-1.32l16.1-6.2c.74-.27 1.38.17 1.33.92Z"/></svg></a>
+      <a href="https://x.com/MihailVarich" target="_blank" rel="noopener noreferrer" aria-label="X" title="X"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.9 2H22l-6.77 7.74L23.2 22h-6.24l-4.89-6.4L6.47 22H3.34l7.25-8.28L2.8 2h6.4l4.42 5.85L18.9 2Zm-1.1 18.1h1.73L7 3.8H5.13L17.8 20.1Z"/></svg></a>
+      <a href="https://www.youtube.com/@mixaseth" target="_blank" rel="noopener noreferrer" aria-label="YouTube" title="YouTube"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23 12s0-3.85-.5-5.7a2.94 2.94 0 0 0-2.07-2.07C18.6 3.75 12 3.75 12 3.75s-6.6 0-8.43.48A2.94 2.94 0 0 0 1.5 6.3C1 8.15 1 12 1 12s0 3.85.5 5.7a2.94 2.94 0 0 0 2.07 2.07c1.83.48 8.43.48 8.43.48s6.6 0 8.43-.48a2.94 2.94 0 0 0 2.07-2.07C23 15.85 23 12 23 12ZM9.75 15.5v-7L15.5 12l-5.75 3.5Z"/></svg></a>
+      <a href="https://medium.com/@mixasv" target="_blank" rel="noopener noreferrer" aria-label="Medium" title="Medium"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.54 12a6.8 6.8 0 0 1-6.77 6.82A6.8 6.8 0 0 1 0 12a6.8 6.8 0 0 1 6.77-6.82 6.8 6.8 0 0 1 6.77 6.82Zm7.42 0c0 3.54-1.51 6.42-3.38 6.42-1.87 0-3.39-2.88-3.39-6.42s1.52-6.42 3.39-6.42 3.38 2.88 3.38 6.42ZM24 12c0 3.17-.53 5.75-1.19 5.75-.66 0-1.19-2.58-1.19-5.75s.53-5.75 1.19-5.75C23.47 6.25 24 8.83 24 12Z"/></svg></a>
+    </nav>
+    <a class="credit-link" href="https://mixas.pro/" target="_blank" rel="noopener noreferrer">Made by <strong>Mixas</strong> <span aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+</header>
+<main><section class="panel"><h2>Grid viewer</h2><div class="toolbar"><label for="layoutMode">Layout:</label><select id="layoutMode"><option value="original">Original</option><option value="columns">Uniform physical columns</option><option value="rows">Uniform physical rows</option><option value="grid">Uniform physical grid</option><optgroup label="Pair sorting"><option value="sortRows">Letters: compact, no gaps (25)</option><option value="sortColumns">Letters: sort each column</option><option value="letterColumns">Letters: shared columns with dashes (26)</option><option value="digitRows">Digits: sort each row</option><option value="digitColumns">Digits: sort each column</option></optgroup></select></div><div class="toolbar" id="sortControls" hidden><label for="alphabetStart">Start letter:</label><select id="alphabetStart"><option value="">Automatic (A / Z)</option></select><label class="toggle"><input id="reverseSort" type="checkbox"> Reverse order</label></div><div class="toolbar"><button id="fit">Fit width</button><button id="native">1:1</button><button id="minus" aria-label="Zoom out">−</button><input id="zoom" aria-label="Zoom" type="range" min="25" max="300" step="5" value="100"><button id="plus" aria-label="Zoom in">+</button><span id="zoomLabel">100%</span><button id="full" title="Toggle full screen (F)" aria-keyshortcuts="F">Full screen <kbd>F</kbd></button></div><div class="viewport" id="viewport"><div class="fullscreen-toolbar" id="fullscreenToolbar" hidden><span id="fullscreenMode" role="status" aria-live="polite"></span><span>← / → change sorting · F / Esc exit</span><button id="exitFull" type="button" aria-label="Exit full screen">Exit full screen <kbd>F</kbd></button></div><div id="columnHeaders" hidden></div><div class="stage" id="stage"><img id="original" src="grid.jpg" alt="Unmodified original puzzle image"><canvas id="aligned" hidden aria-label="Grid with uniform cell spacing"></canvas><canvas id="mask" aria-hidden="true"></canvas><canvas id="effects" aria-hidden="true"></canvas></div></div><div class="toolbar dim-toolbar"><label for="dim">Dim other pairs:</label><input id="dim" type="range" min="0" max="100" step="5" value="85"><span id="dimLabel">85%</span><label class="toggle"><input id="glow" type="checkbox" checked> Highlight overlaps</label><label class="toggle"><input id="guides" type="checkbox"> Column guides</label></div><p id="hoverInfo" class="muted">Hover over a pair to see its original coordinates.</p><p id="filterLabel" class="filter-label" aria-live="polite"></p><p class="muted" id="layoutNote">Original JPEG without reconstruction. At 1:1 zoom, each image pixel occupies one CSS pixel.</p></section>
+<section class="panel"><h2>Transcription statistics</h2><div class="toolbar"><button id="all">Reset all filters</button></div><p class="muted">Select letters and digits independently. Matching either filter keeps a pair bright; matching both adds a golden glow.</p><div class="sequence-panel"><h3>Sequence search</h3><div class="toolbar"><input id="sequenceInput" type="text" autocomplete="off" spellcheck="false" aria-label="Character sequence" placeholder="e.g. A1B2" maxlength="100"><button id="clearSequence">Clear</button></div><div class="toolbar"><label for="sequenceMode">Match mode:</label><select id="sequenceMode"><option value="strict">Strict</option><option value="relaxed">Relaxed</option></select><label for="sequenceScope">Search scope:</label><select id="sequenceScope"><option value="sourceRows">Original rows</option><option value="viewRows">Current rows</option><option value="viewColumns">Current columns</option></select></div><p id="sequenceHint" class="muted"></p><p id="sequenceResult" role="status" class="filter-label"></p></div><div class="filter-group"><h3>Letters <button class="small-button" id="clearLetters">Clear</button></h3><div id="letterChips" class="chips"></div></div><div class="filter-group"><h3>Digits <button class="small-button" id="clearDigits">Clear</button></h3><div id="digitChips" class="chips"></div></div><div class="filter-group"><h3>Color classes <button class="small-button" id="clearColors">Clear</button></h3><div id="colorChips" class="chips"></div></div><div class="summary"><div class="metric"><b id="total">—</b><span>Total pairs</span></div><div class="metric"><b id="chosen">—</b><span>Highlighted pairs</span></div><div class="metric"><b id="overlap">—</b><span>Letter and digit matches</span></div><div class="metric"><b id="percent">—</b><span>Highlighted share</span></div></div><div id="bars" class="bars"></div><div class="section"><h2>Rows and columns in current view</h2><div class="toolbar"><label for="axis">Group by:</label><select id="axis"><option value="rows">Rows</option><option value="columns">Columns</option></select></div><div class="scroll"><table id="distribution"><thead></thead><tbody></tbody></table></div></div><p class="notice">Sorting rearranges the original raster pairs without modifying the source CSV or JPEG. Sequence search highlights complete matches. Other filters are retained and restored when the search is cleared. Row and column statistics refer to the current view.</p><p class="muted" id="status" role="status">Loading data…</p></section></main>
+<script src="statistics.js"></script>
+<script src="geometry.js"></script>
+<script src="physical-cells.js"></script>
+<script src="viewer-core.js"></script>
+<script src="arrangement.js"></script>
+<script src="sequence.js"></script>
+<script src="viewer.js"></script></body></html>
