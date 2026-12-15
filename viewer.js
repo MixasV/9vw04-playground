@@ -10,7 +10,8 @@ let mode="fit",view=ARRANGEMENT.view(PHYSICAL_CELLS,GEOMETRY,"original"),display
 let beforeFullscreen=null,fullscreenPending=false;
 let search={query:"",valid:true,matches:[],ids:new Set()};
 for(const canvas of [mask,effects]){canvas.width=GEOMETRY.width;canvas.height=GEOMETRY.height;}
-for(const letter of ARRANGEMENT.alphabet("",false)){$("alphabetStart").add(new Option(letter,letter));}
+for(const letter of ARRANGEMENT.alphabet("",false)){$("alphabetStart").add(new Option(letter,letter));$("cycleStart").add(new Option(letter,letter));}
+$("cycleStart").value="O";
 function label(category,key){return category==="colors"?({standard_white_pink:"White / pink",grey_o:"Gray",blue_gm:"Blue",lavender_n:"Lavender"}[key]||key):key;}
 function reset(){for(const category of categories)filters[category].clear();$("sequenceInput").value="";render();}
 function classify(cell){
@@ -113,17 +114,19 @@ async function toggleFullscreen(){
 function zoom(n){mode="zoom";n=Math.max(25,Math.min(300,n));slider.value=n;setWidth((displayGeometry.width*n/100)+"px");$("zoomLabel").textContent=n+"%";}
 function fit(){mode="fit";setWidth("100%");$("zoomLabel").textContent="Fit width";slider.value=Math.max(25,Math.min(300,Math.round(vp.clientWidth/displayGeometry.width*100)));}
 function changeLayout(){
- $("fullscreenMode").textContent="Layout: "+$("layoutMode").selectedOptions[0].textContent;
+ const layout=$("layoutMode").value,cyclic=layout==="cyclicColumns";
+ $("fullscreenMode").textContent="Layout: "+$("layoutMode").selectedOptions[0].textContent+(cyclic?" · Start "+$("cycleStart").value:"");
  if(!im.complete||im.naturalWidth!==GEOMETRY.width||im.naturalHeight!==GEOMETRY.height)return;
- const layout=$("layoutMode").value,sorting=["sortRows","sortColumns","letterColumns","digitRows","digitColumns"].includes(layout);
+ const sorting=sortingModes.includes(layout)&&!cyclic;
  $("sortControls").hidden=!sorting;$("alphabetStart").disabled=layout==="digitRows"||layout==="digitColumns";
- view=ARRANGEMENT.view(PHYSICAL_CELLS,GEOMETRY,layout,$("alphabetStart").value,$("reverseSort").checked);displayGeometry=view.geometry;
+ $("cyclicControls").hidden=!cyclic;
+ view=ARRANGEMENT.view(PHYSICAL_CELLS,GEOMETRY,layout,cyclic?$("cycleStart").value:$("alphabetStart").value,$("reverseSort").checked);displayGeometry=view.geometry;
  for(const canvas of [mask,effects,aligned]){canvas.width=displayGeometry.width;canvas.height=displayGeometry.height;}
  if(layout!=="original")ARRANGEMENT.draw(aligned.getContext("2d"),im,GEOMETRY,view);
  im.hidden=layout!=="original";aligned.hidden=layout==="original";
  const headers=$("columnHeaders");headers.replaceChildren();headers.hidden=!view.headers;
  if(view.headers){headers.style.gridTemplateColumns="repeat("+view.headers.length+",minmax(0,1fr))";for(const letter of view.headers){const span=document.createElement("span");span.textContent=letter;headers.append(span);}}
- $("layoutNote").textContent=layout==="original"?"Original JPEG without reconstruction.":layout==="letterColumns"?"26 columns: missing letters are marked with dashes. Dashes are not part of the source data.":layout==="sortRows"?"25 columns: existing pairs only, without gaps. Letters and digits occupy separate fixed positions.":sorting?"Raster glyphs are aligned to fixed positions. Hover over a pair to see its original coordinates.":"Original raster fragments are evenly spaced without resizing or changing their order, row or column.";
+ $("layoutNote").textContent=cyclic?"26 columns in the original repeating letter order. The continuous sequence is preserved; incomplete first and last rows have empty cells.":layout==="original"?"Original JPEG without reconstruction.":layout==="letterColumns"?"26 columns: missing letters are marked with dashes. Dashes are not part of the source data.":layout==="sortRows"?"25 columns: existing pairs only, without gaps. Letters and digits occupy separate fixed positions.":sorting?"Raster glyphs are aligned to fixed positions. Hover over a pair to see its original coordinates.":"Original raster fragments are evenly spaced without resizing or changing their order, row or column.";
  if(document.fullscreenElement===vp)fitFullscreen();else if(mode==="fit")fit();else zoom(Number(slider.value));render();
 }
 function cycleSorting(direction){
@@ -131,7 +134,7 @@ function cycleSorting(direction){
  const next=current<0?(direction>0?0:sortingModes.length-1):(current+direction+sortingModes.length)%sortingModes.length;
  selector.value=sortingModes[next];changeLayout();
 }
-$("layoutMode").onchange=changeLayout;$("alphabetStart").onchange=changeLayout;$("reverseSort").onchange=changeLayout;
+$("layoutMode").onchange=changeLayout;$("alphabetStart").onchange=changeLayout;$("reverseSort").onchange=changeLayout;$("cycleStart").onchange=changeLayout;
 $("fit").onclick=fit;$("native").onclick=()=>zoom(100);$("minus").onclick=()=>zoom(Number(slider.value)-10);$("plus").onclick=()=>zoom(Number(slider.value)+10);slider.oninput=()=>zoom(Number(slider.value));
 stage.onpointermove=event=>{
  const rect=stage.getBoundingClientRect(),x=(event.clientX-rect.x)*displayGeometry.width/rect.width,y=(event.clientY-rect.y)*displayGeometry.height/rect.height;
@@ -139,7 +142,7 @@ stage.onpointermove=event=>{
  const xs=displayGeometry.xBoundaries[row-1];
  const column=xs?xs.findIndex((v,i)=>i>0&&x>=xs[i-1]&&x<v):-1;
  const cell=view.cells.find(c=>c.row===row&&c.column===column);
- $("hoverInfo").textContent=cell?cell.letter+cell.digit+" · "+label("colors",cell.color)+" · original: row "+cell.sourceRow+", column "+cell.sourceColumn+" · view: "+row+"/"+column:view.headers&&row>0&&column>0?"— Letter "+view.headers[column-1]+" is missing from this row":"Empty cell";
+ $("hoverInfo").textContent=cell?cell.letter+cell.digit+" · "+label("colors",cell.color)+" · original: row "+cell.sourceRow+", column "+cell.sourceColumn+" · view: "+row+"/"+column:view.headers&&!view.cyclic&&row>0&&column>0?"— Letter "+view.headers[column-1]+" is missing from this row":"Empty cell";
 };
 stage.onpointerleave=()=>{$("hoverInfo").textContent="Hover over a pair to see its original coordinates.";};
 im.onload=()=>{if(im.naturalWidth!==GEOMETRY.width||im.naturalHeight!==GEOMETRY.height){$("status").textContent="Unexpected JPEG dimensions.";mask.hidden=effects.hidden=true;}else{mask.hidden=effects.hidden=false;changeLayout();}};

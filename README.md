@@ -16,6 +16,7 @@ If you find this project useful or enjoy exploring the puzzle, please consider g
 - **Grid layouts:** view the original arrangement or align physical rows, columns, and cells.
 - **Pair sorting:** sort letters or digits within rows or columns, use a compact alphabetical layout, or align matching letters in 26 shared columns with dashes for missing letters.
 - **Custom sorting:** choose a starting letter and reverse the sort order.
+- **Cyclic alignment:** unwrap all 525 pairs into 26 columns following the original repeating letter order `OBMJKHLXQNPACDEFGISTUVWYZR`. Choose any starting letter (O by default); incomplete edge rows retain empty cells, and the original sequence is preserved.
 - **Interactive filters:** highlight letters, digits, and color classes independently, adjust dimming, and highlight overlapping letter and digit matches.
 - **Sequence search:** find letter-digit sequences using strict or relaxed matching across original rows or the current view's rows or columns.
 - **Statistics:** explore pair counts, highlighted shares, overlaps, and distributions by row or column.
@@ -31,7 +32,7 @@ The viewer rearranges original raster fragments while preserving their colors an
 | `←` | Previous sorting method (fullscreen only) |
 | `→` | Next sorting method (fullscreen only) |
 
-The five sorting methods cycle in both directions. The active layout is displayed above the grid, and the table automatically fits the available screen space.
+The six sorting and alignment methods cycle in both directions. The active layout is displayed above the grid, and the table automatically fits the available screen space.
 
 ## Run locally
 

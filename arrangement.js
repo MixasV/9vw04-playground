@@ -9,6 +9,7 @@ const ARRANGEMENT=Object.freeze({
  view(cells,source,mode,start="",reverse=false){
   const order=this.alphabet(start,reverse),rank=new Map(order.map((letter,index)=>[letter,index]));
   const copies=cells.map(cell=>({...cell,sourceRow:cell.row,sourceColumn:cell.column}));
+  if(mode==="cyclicColumns")return this.cyclicView(copies,source,start||"O");
   const sorted=["sortRows","sortColumns","letterColumns","digitRows","digitColumns"].includes(mode);
   if(!sorted)return {cells:copies,geometry:VIEWER_CORE.physicalLayout(source,mode),headers:null};
   const rows=source.xBoundaries.length,cols=source.xBoundaries[0].length-1;
@@ -32,6 +33,19 @@ const ARRANGEMENT=Object.freeze({
    }
   }
   return {cells:copies,geometry,headers:mode==="letterColumns"?order:null,glyphLayout:metrics};
+ },
+ cyclicView(cells,source,start){
+  cells.sort((a,b)=>a.sourceRow-b.sourceRow||a.sourceColumn-b.sourceColumn);
+  const cycle=cells.slice(0,26).map(c=>c.letter);
+  if(new Set(cycle).size!==26||cells.some((c,i)=>c.letter!==cycle[i%26]))throw new Error("Source letters do not form a complete repeating cycle");
+  const index=cycle.indexOf(start);
+  if(index<0)throw new Error("Invalid cycle start letter");
+  const headers=cycle.slice(index).concat(cycle.slice(0,index));
+  const offset=headers.indexOf(cells[0].letter),rows=Math.ceil((offset+cells.length)/26);
+  cells.forEach((c,i)=>{const position=offset+i;c.row=Math.floor(position/26)+1;c.column=position%26+1;});
+  const metrics=this.glyphLayout(source),{cellW,cellH}=metrics;
+  const geometry={width:26*cellW,height:rows*cellH,xBoundaries:Array.from({length:rows},()=>Array.from({length:27},(_,i)=>i*cellW)),yBoundaries:Array.from({length:rows+1},(_,i)=>i*cellH)};
+  return {cells,geometry,headers,glyphLayout:metrics,cyclic:true};
  },
  glyphLayout(source){
   if(!source.glyphMetrics||source.glyphMetrics.length!==1050)throw new Error("Missing raster glyph metrics");
@@ -57,7 +71,7 @@ const ARRANGEMENT=Object.freeze({
   });
  },
  missing(view){
-  if(!view.headers)return [];
+  if(!view.headers||view.cyclic)return [];
   const occupied=new Set(view.cells.map(c=>c.row+":"+c.column)),empty=[];
   for(let row=1;row<view.geometry.yBoundaries.length;row++)for(let column=1;column<=view.headers.length;column++)
    if(!occupied.has(row+":"+column))empty.push({row,column});
